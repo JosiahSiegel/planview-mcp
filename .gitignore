@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Environment and configuration
+.env
+.env.generated
+.mcp.json
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Debug/test files
+**/*.png
+*.txt
+
+# Authentication files (never commit these!)
+planview-auth.json
+planview-cookies.txt
+
+# Claude Code user-specific files (but keep commands/)
+.claude/*
+!.claude/commands/
+.claude/settings.local.json

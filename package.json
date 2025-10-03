@@ -1,0 +1,28 @@
+{
+  "name": "planview-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for Planview Enterprise One automation",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "prepare": "npm run build",
+    "okta-login": "node scripts/okta-login.js",
+    "okta-login-headed": "HEADLESS=false node scripts/okta-login.js"
+  },
+  "keywords": ["mcp", "planview", "automation"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "playwright": "^1.49.0",
+    "typescript": "^5.7.3"
+  }
+}

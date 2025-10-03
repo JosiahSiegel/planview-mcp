@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "planview": {
+      "command": "node",
+      "args": [
+        "dist/index.js"
+      ],
+      "env": {
+        "PLANVIEW_BASE_URL": "https://yourcompany.pvcloud.com/planview",
+        "PLANVIEW_STORAGE_STATE": "planview-auth.json"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    }
+  }
+}
