@@ -1,113 +1,108 @@
 # Planview MCP Server
 
-MCP server for Planview Enterprise One with Okta Verify passwordless authentication and AI-powered browser automation.
+MCP server for Planview Enterprise One with Okta passwordless authentication and automated timesheet completion.
 
-## Features
+## What This Does
 
-- 🔐 Passwordless Okta Verify authentication
-- 📊 Planview API access (work items, projects, users)
-- 🤖 Automated timesheet completion via `/complete-timesheets`
-- 🔧 Custom API request execution
+- 🔐 Authenticate to Planview using Okta Verify (no passwords)
+- 📊 Access Planview API (work items, projects, users)
+- 🤖 Auto-complete timesheets with `/complete-timesheets` command
 
 ## Quick Start
 
-### 1. Install Dependencies
+### Step 1: Clone and Install
 
 ```bash
-# Clone this repository
 git clone <your-repo-url>
 cd planview-mcp
-
-# Install npm dependencies
 npm install
-
-# Install Playwright browser
 npx playwright install chromium
-
-# Configure MCP servers (Planview + Playwright)
-cp .mcp.json.example .mcp.json
 ```
 
-**Note**: Playwright MCP is automatically installed by Claude when it loads `.mcp.json` (via `npx @playwright/mcp@latest`)
+### Step 2: Configure
 
-### 2. Configure Environment
-
+**Linux/macOS:**
 ```bash
-cp .env.example .env
+cp .mcp.json.example .mcp.json
+nano .mcp.json  # or use any text editor
 ```
 
-Edit `.env`:
-
-```env
-PLANVIEW_BASE_URL=https://yourcompany.pvcloud.com/planview
-PLANVIEW_STORAGE_STATE=planview-auth.json
-OKTA_USERNAME=your.email@company.com
+**Windows:**
+```bash
+copy .mcp.json.windows.example .mcp.json
+notepad .mcp.json  # or use any text editor
 ```
 
-### 3. Authenticate
+Edit the `env` section in `.mcp.json` with your Planview details:
+- `PLANVIEW_BASE_URL`: Your company's Planview URL
+- `OKTA_USERNAME`: Your email address
+
+### Step 3: Authenticate
 
 ```bash
 npm run okta-login
 ```
 
-Approve the Okta Verify push notification on your phone.
+This opens a browser and waits for you to approve the Okta Verify notification on your phone.
 
-### 4. Build and Start
+### Step 4: Build and Restart Claude
 
 ```bash
 npm run build
 ```
 
-Restart Claude Code to load the MCP servers.
-
-## Architecture
-
-### Two MCP Servers (Both Required)
-
-**Planview MCP** (this repo)
-- Planview API access
-- Authentication via `planview-auth.json`
-
-**Playwright MCP** (auto-installed via `.mcp.json`)
-- Browser automation tools
-- Used by `/complete-timesheets` command
-
-### Authentication Flow
-
-1. Run `npm run okta-login` → creates `planview-auth.json`
-2. Planview MCP uses session for API calls
-3. Playwright MCP uses session for browser automation
+Then restart Claude Code to load the MCP server.
 
 ## Usage
 
-### MCP Tools
+### Available Commands
 
-| Tool | Description |
-|------|-------------|
-| `planview_get_work_items` | Get work items with filters |
-| `planview_get_work_item` | Get work item by ID |
-| `planview_update_work_item` | Update work item |
-| `planview_get_projects` | Get projects with filters |
-| `planview_get_project` | Get project by ID |
-| `planview_get_current_user` | Get current user info |
-| `planview_execute_request` | Custom API request |
+| Command | Description |
+|---------|-------------|
+| `/complete-timesheets` | Auto-fills all overdue timesheets (8h/day, 40h/week) |
 
-### Slash Commands
+### Available Tools
 
-**`/complete-timesheets`**
+Use these directly in Claude:
 
-Automatically fills all overdue timesheets with 8 hours/day (40 hours/week):
+- `planview_get_work_items` - List work items
+- `planview_get_projects` - List projects
+- `planview_get_current_user` - Get your user info
+- `planview_update_work_item` - Update a work item
+- `planview_execute_request` - Make custom API calls
 
-1. Navigates to Planview using stored auth
-2. Opens "Overdue Timesheets"
-3. Fills 8 hours for each weekday (Mon-Fri)
-4. Submits and confirms all timesheets
+## How It Works
+
+This setup uses **two MCP servers**:
+
+1. **Planview MCP** (this repo) - Handles Planview API and authentication
+2. **Playwright MCP** (auto-installed) - Handles browser automation for timesheets
+
+Both are configured in your `.mcp.json` file. Playwright MCP downloads automatically when Claude starts.
+
+**Authentication flow:**
+1. You run `npm run okta-login` once
+2. Creates `planview-auth.json` with your session
+3. Both MCP servers use this session file
+4. Re-authenticate when session expires
+
+## Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| "Authentication error" | Run `npm run okta-login` |
+| "Can't see browser during login" | Add `HEADLESS=true` before `npm run okta-login` |
+| Windows npx warning | Use `.mcp.json.windows.example` (has `cmd /c` wrapper) |
+| "Timesheet automation fails" | Check `.mcp.json` has both `planview` and `playwright` servers |
+| "Missing PLANVIEW_BASE_URL" | Check the `env` section in `.mcp.json` |
 
 ## Configuration
 
-### Local Project Setup (Recommended)
+### Local Setup (Recommended)
 
-`.mcp.json`:
+Use `.mcp.json` in this repo directory.
+
+**Linux/macOS:** Uses `npx` directly
 ```json
 {
   "mcpServers": {
@@ -116,7 +111,8 @@ Automatically fills all overdue timesheets with 8 hours/day (40 hours/week):
       "args": ["dist/index.js"],
       "env": {
         "PLANVIEW_BASE_URL": "https://yourcompany.pvcloud.com/planview",
-        "PLANVIEW_STORAGE_STATE": "planview-auth.json"
+        "PLANVIEW_STORAGE_STATE": "planview-auth.json",
+        "OKTA_USERNAME": "your.email@company.com"
       }
     },
     "playwright": {
@@ -127,19 +123,42 @@ Automatically fills all overdue timesheets with 8 hours/day (40 hours/week):
 }
 ```
 
-### Global Setup
-
-Add to Claude Code MCP settings with absolute paths:
-
+**Windows:** Requires `cmd /c` wrapper
 ```json
 {
   "mcpServers": {
     "planview": {
       "command": "node",
-      "args": ["/absolute/path/to/planview-mcp/dist/index.js"],
+      "args": ["dist/index.js"],
       "env": {
         "PLANVIEW_BASE_URL": "https://yourcompany.pvcloud.com/planview",
-        "PLANVIEW_STORAGE_STATE": "/absolute/path/to/planview-mcp/planview-auth.json"
+        "PLANVIEW_STORAGE_STATE": "planview-auth.json",
+        "OKTA_USERNAME": "your.email@company.com"
+      }
+    },
+    "playwright": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@latest"]
+    }
+  }
+}
+```
+
+### Global Setup (All Projects)
+
+Add to Claude Code MCP settings with **absolute paths**.
+
+**Linux/macOS:**
+```json
+{
+  "mcpServers": {
+    "planview": {
+      "command": "node",
+      "args": ["/full/path/to/planview-mcp/dist/index.js"],
+      "env": {
+        "PLANVIEW_BASE_URL": "https://yourcompany.pvcloud.com/planview",
+        "PLANVIEW_STORAGE_STATE": "/full/path/to/planview-mcp/planview-auth.json",
+        "OKTA_USERNAME": "your.email@company.com"
       }
     },
     "playwright": {
@@ -150,40 +169,54 @@ Add to Claude Code MCP settings with absolute paths:
 }
 ```
 
-## Troubleshooting
+**Windows:**
+```json
+{
+  "mcpServers": {
+    "planview": {
+      "command": "node",
+      "args": ["C:\\full\\path\\to\\planview-mcp\\dist\\index.js"],
+      "env": {
+        "PLANVIEW_BASE_URL": "https://yourcompany.pvcloud.com/planview",
+        "PLANVIEW_STORAGE_STATE": "C:\\full\\path\\to\\planview-mcp\\planview-auth.json",
+        "OKTA_USERNAME": "your.email@company.com"
+      }
+    },
+    "playwright": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@latest"]
+    }
+  }
+}
+```
 
-| Issue | Solution |
-|-------|----------|
-| Authentication errors | `npm run okta-login` |
-| Browser automation fails | Verify Playwright MCP in `.mcp.json` |
-| API 404 errors | Check `PLANVIEW_BASE_URL` |
-| Okta login stuck | `HEADLESS=false npm run okta-login` |
+## Why Clone Instead of Direct Install?
+
+This MCP requires cloning because:
+- Authentication creates `planview-auth.json` locally
+- Both MCP servers need access to the same auth file
+- Each company has different Planview URLs
+- Configuration is set in `.mcp.json` (committed to repo)
+
+**Direct GitHub URL installation won't work** due to these local file requirements.
 
 ## Development
 
 ```bash
-# Watch mode
-npm run dev
-
-# Build
-npm run build
-
-# Start server
-npm start
+npm run dev    # Watch mode (auto-rebuild)
+npm run build  # Build once
+npm start      # Run server manually
 ```
 
 ## API Documentation
 
-Planview Swagger UI: `https://yourcompany.pvcloud.com/planview/swagger/index.html`
+View Planview API docs at: `https://yourcompany.pvcloud.com/planview/swagger/index.html`
 
 ## Security
 
-Never commit:
-- `.env` (credentials)
-- `planview-auth.json` (session cookies)
-- `.mcp.json` (local config)
-
-All excluded via `.gitignore`.
+**Never commit these files** (already in `.gitignore`):
+- `.mcp.json` - Your configuration with credentials
+- `planview-auth.json` - Your session
 
 ## License
 

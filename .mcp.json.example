@@ -2,20 +2,16 @@
   "mcpServers": {
     "planview": {
       "command": "node",
-      "args": [
-        "dist/index.js"
-      ],
+      "args": ["dist/index.js"],
       "env": {
         "PLANVIEW_BASE_URL": "https://yourcompany.pvcloud.com/planview",
-        "PLANVIEW_STORAGE_STATE": "planview-auth.json"
+        "PLANVIEW_STORAGE_STATE": "planview-auth.json",
+        "OKTA_USERNAME": "your.email@company.com"
       }
     },
     "playwright": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ]
+      "args": ["-y", "@playwright/mcp@latest"]
     }
   }
 }

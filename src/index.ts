@@ -11,23 +11,20 @@ import {
   McpError,
 } from '@modelcontextprotocol/sdk/types.js';
 import { PlanviewClient } from './planviewClient.js';
-import dotenv from 'dotenv';
 
-// Load environment variables
-dotenv.config();
-
-// Validate required environment variables
+// Validate required environment variables (set via .mcp.json)
 if (!process.env.PLANVIEW_BASE_URL) {
   console.error('Error: PLANVIEW_BASE_URL is required');
-  console.error('Example: PLANVIEW_BASE_URL=https://yourcompany.pvcloud.com/planview');
+  console.error('Set it in the "env" section of your .mcp.json file');
+  console.error('Example: "PLANVIEW_BASE_URL": "https://yourcompany.pvcloud.com/planview"');
   process.exit(1);
 }
 
 if (!process.env.PLANVIEW_STORAGE_STATE) {
   console.error('Error: PLANVIEW_STORAGE_STATE is required');
-  console.error('\nRun the following command to authenticate:');
-  console.error('  OKTA_USERNAME=your@email.com npm run okta-login');
-  console.error('\nThen set PLANVIEW_STORAGE_STATE=planview-auth.json in your .env file');
+  console.error('Set it in the "env" section of your .mcp.json file');
+  console.error('Example: "PLANVIEW_STORAGE_STATE": "planview-auth.json"');
+  console.error('\nThen run: npm run okta-login');
   process.exit(1);
 }
 

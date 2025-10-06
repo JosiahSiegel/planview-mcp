@@ -2,9 +2,7 @@
 node_modules/
 dist/
 
-# Environment and configuration
-.env
-.env.generated
+# User-specific configuration
 .mcp.json
 
 # Logs and OS files
@@ -17,7 +15,6 @@ dist/
 
 # Authentication files (never commit these!)
 planview-auth.json
-planview-cookies.txt
 
 # Claude Code user-specific files (but keep commands/)
 .claude/*

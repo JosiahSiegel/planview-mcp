@@ -7,29 +7,25 @@
  * to Planview and extracts session cookies.
  *
  * Usage:
- *   node scripts/okta-login.js
+ *   OKTA_USERNAME=your@email.com PLANVIEW_BASE_URL=https://company.pvcloud.com/planview npm run okta-login
  *
- * Environment Variables:
- *   OKTA_USERNAME - Your Okta username/email
- *   PLANVIEW_BASE_URL - Your Planview URL (e.g., https://yourcompany.pvcloud.com/planview)
- *   HEADLESS - Set to 'true' to run browser in headless mode (default: visible)
+ * Environment Variables (pass via command line):
+ *   OKTA_USERNAME - Your Okta username/email (required)
+ *   PLANVIEW_BASE_URL - Your Planview URL (required)
+ *   HEADLESS - Set to 'true' to run browser in headless mode (optional, default: visible)
  */
 
 import { chromium } from 'playwright';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load .env file from project root
-dotenv.config({ path: path.join(__dirname, '..', '.env') });
-
-// Configuration
+// Configuration from environment variables
 const OKTA_USERNAME = process.env.OKTA_USERNAME;
-const PLANVIEW_URL = process.env.PLANVIEW_BASE_URL || process.env.PLANVIEW_URL || 'https://yourcompany.pvcloud.com/planview';
+const PLANVIEW_URL = process.env.PLANVIEW_BASE_URL;
 const HEADLESS = process.env.HEADLESS === 'true'; // Default to visible unless explicitly set to 'true'
 
 async function login() {
@@ -39,10 +35,16 @@ async function login() {
   if (!OKTA_USERNAME) {
     console.error('❌ Error: OKTA_USERNAME environment variable is required');
     console.error('\nUsage:');
-    console.error('  OKTA_USERNAME=your_email npm run okta-login');
+    console.error('  OKTA_USERNAME=your@email.com PLANVIEW_BASE_URL=https://company.pvcloud.com/planview npm run okta-login');
     console.error('\nOptional:');
     console.error('  HEADLESS=true - Run browser in headless mode (default: visible)');
-    console.error('  PLANVIEW_URL=https://your-instance.pvcloud.com/planview');
+    process.exit(1);
+  }
+
+  if (!PLANVIEW_URL) {
+    console.error('❌ Error: PLANVIEW_BASE_URL environment variable is required');
+    console.error('\nUsage:');
+    console.error('  OKTA_USERNAME=your@email.com PLANVIEW_BASE_URL=https://company.pvcloud.com/planview npm run okta-login');
     process.exit(1);
   }
 
