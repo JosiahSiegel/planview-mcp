@@ -71,6 +71,15 @@ Use these directly in Claude:
 - `planview_update_work_item` - Update a work item
 - `planview_execute_request` - Make custom API calls
 
+### More Examples
+
+See [EXAMPLES.md](EXAMPLES.md) for detailed usage examples including:
+- Timesheet automation workflows
+- Work item management
+- Custom API requests
+- Creating your own commands
+- Troubleshooting tips
+
 ## How It Works
 
 This setup uses **two MCP servers**:
